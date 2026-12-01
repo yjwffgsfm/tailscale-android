@@ -11,8 +11,10 @@ func TestAndroidSmoke(t *testing.T) {
 	e.resetApp(t)
 	prepareDeviceForUI(t, e.adb)
 	disableBrowser(t, e)
+	browser := e.startBrowserTailnet(t)
 
-	var launched, loggedIn, usingExitNode bool
+	var launched, loggedIn, magicDNS, usingExitNode, loggedOut bool
+	var firstAccount string
 	t.Run("App launches", func(t *testing.T) {
 		recordScreen(t, e.adb)
 		appLaunches(t, e)
@@ -40,6 +42,52 @@ func TestAndroidSmoke(t *testing.T) {
 		recordScreen(t, e.adb)
 		taildropReceive(t, e)
 	})
+	dnsIP, dnsQueries := e.startDNSPeer(t)
+	t.Run("MagicDNS can add multiple devices", func(t *testing.T) {
+		if !loggedIn {
+			t.Skip("needs Log in to a custom control server to pass")
+		}
+		recordScreen(t, e.adb)
+		magicDNSCanAddMultipleDevices(t, e)
+		magicDNS = true
+	})
+	t.Run("Magic DNS device reachable via device hostname in browser", func(t *testing.T) {
+		if !magicDNS {
+			t.Skip("needs MagicDNS can add multiple devices to pass")
+		}
+		recordScreen(t, e.adb)
+		magicDNSDeviceReachableViaHostname(t, e)
+	})
+	t.Run("SplitDNS can be configured", func(t *testing.T) {
+		if !loggedIn {
+			t.Skip("needs Log in to a custom control server to pass")
+		}
+		recordScreen(t, e.adb)
+		splitDNSCanBeConfigured(t, e, dnsIP, dnsQueries)
+	})
+	t.Run("Override Global DNS", func(t *testing.T) {
+		if !loggedIn {
+			t.Skip("needs Log in to a custom control server to pass")
+		}
+		recordScreen(t, e.adb)
+		overrideGlobalDNS(t, e, dnsIP)
+	})
+	e.control.SetDNSConfig(nil)
+	sp := e.startSubnetPeer(t)
+	t.Run("4 Via 6", func(t *testing.T) {
+		if !loggedIn {
+			t.Skip("needs Log in to a custom control server to pass")
+		}
+		recordScreen(t, e.adb)
+		fourViaSix(t, e, sp)
+	})
+	t.Run("Running as a subnet router", func(t *testing.T) {
+		if !loggedIn {
+			t.Skip("needs Log in to a custom control server to pass")
+		}
+		recordScreen(t, e.adb)
+		runningAsSubnetRouter(t, e, sp)
+	})
 	t.Run("Exit node can be enabled", func(t *testing.T) {
 		if !loggedIn {
 			t.Skip("needs Log in to a custom control server to pass")
@@ -54,5 +102,27 @@ func TestAndroidSmoke(t *testing.T) {
 		}
 		recordScreen(t, e.adb)
 		exitNodeLANAccess(t, e)
+	})
+	t.Run("Log Out", func(t *testing.T) {
+		if !loggedIn {
+			t.Skip("needs Log in to a custom control server to pass")
+		}
+		recordScreen(t, e.adb)
+		logOut(t, e)
+		loggedOut = true
+	})
+	t.Run("Log In", func(t *testing.T) {
+		if !loggedOut {
+			t.Skip("needs Log Out to pass")
+		}
+		recordScreen(t, e.adb)
+		firstAccount = logIn(t, e, browser)
+	})
+	t.Run("Fast User Switching", func(t *testing.T) {
+		if firstAccount == "" {
+			t.Skip("needs Log In to pass")
+		}
+		recordScreen(t, e.adb)
+		fastUserSwitching(t, e, browser, firstAccount)
 	})
 }
