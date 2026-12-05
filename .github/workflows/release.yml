@@ -73,7 +73,11 @@ jobs:
             echo "NDK $NDK_VERSION not found under $ANDROID_HOME/ndk" >&2
             exit 1
           }
+          # Makefile 用 NDK_ROOT ?= 自动挑 ANDROID_HOME/ndk 下版本号最高的那个，
+          # 不认 ANDROID_NDK_HOME；不显式覆盖就会拿到 runner 预装的 NDK 30，
+          # 与下面 ldflags 里 NDK 23 专属的 max-page-size 设定不匹配。
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+          echo "NDK_ROOT=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
 
       - name: Cache Go toolchain and modules
         uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
