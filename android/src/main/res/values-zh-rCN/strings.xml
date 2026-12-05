@@ -205,7 +205,7 @@
   <string name="use_hardware_backed_keys_to_bind_node_identity_to_the_device">使用硬件支持的密钥将节点身份绑定到设备</string>
   <string name="permissions">权限</string>
   <string name="permission_write_external_storage">存储</string>
-  <string name="permission_write_external_storage_needed">我们使用存储空间权以通过 Taildrop 接收文件。</string>
+  <string name="permission_write_external_storage_needed">我们使用存储权限来通过 Taildrop 接收文件。</string>
   <string name="permission_post_notifications">通知</string>
   <string name="permission_post_notifications_needed">我们使用通知来帮助你排查连接故障，或在需要重新认证网络前提醒你。常驻状态通知默认关闭，可在系统设置中启用。</string>
   <string name="open_notification_settings">前往通知设置</string>
@@ -243,7 +243,7 @@
   <string name="no_peers_with_name_found">未找到名称为 %1$s 的对等设备</string>
   <string name="multiple_peers_with_name_found">找到多个名称为 %1$s 的对等设备</string>
   <string name="peer_with_name_is_not_an_exit_node">名为 %1$s 的对等设备不是出口节点</string>
-  <string name="use_exit_node_intent_failed">使用出口节点意图失败</string>
+  <string name="use_exit_node_intent_failed">出口节点切换请求失败</string>
   <string name="use_exit_node_intent_timed_out">出口节点切换超时</string>
   <string name="use_exit_node_intent_not_applied">出口节点切换未生效</string>
   <string name="use_exit_node_intent_unknown_error">出口节点切换失败</string>
